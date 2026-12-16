@@ -30,12 +30,6 @@
     },
     {
       "predicate": {
-        "custom_model_data": 4104
-      },
-      "model": "firestar:item/present_4"
-    },
-    {
-      "predicate": {
         "custom_model_data": 4111
       },
       "model": "firestar:item/present_1_open"
@@ -51,12 +45,6 @@
         "custom_model_data": 4113
       },
       "model": "firestar:item/present_3_open"
-    },
-    {
-      "predicate": {
-        "custom_model_data": 4114
-      },
-      "model": "firestar:item/present_4_open"
     }
   ]
 }

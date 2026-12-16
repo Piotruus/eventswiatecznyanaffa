@@ -1,5 +1,6 @@
 package pl.firestar.sniezynki;
 
+import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
@@ -14,44 +15,56 @@ public final class ElfGui extends Gui {
 
     public ElfGui(FirestarSniezynki plugin) {
         super(plugin);
-        create(27, cfg("gui.elf-title"));
+        create(36, cfg("gui.elf-title"));
     }
 
     private static int[] slotsFor(int n) {
         return switch (n) {
             case 0 -> new int[0];
-            case 1 -> new int[]{13};
-            case 2 -> new int[]{12, 14};
-            case 3 -> new int[]{11, 13, 15};
-            default -> new int[]{10, 11, 12, 13, 14, 15, 16};
+            case 1 -> new int[]{22};
+            case 2 -> new int[]{20, 24};
+            case 3 -> new int[]{19, 22, 25};
+            default -> new int[]{19, 20, 21, 22, 23, 24, 25};
         };
     }
 
     @Override
     protected void render(Player p) {
-        inventory.clear();
         slotToTarget.clear();
-        border();
+        frame();
         int cost = plugin.getConfig().getInt("elf.cost", 32);
         int max = plugin.maxLevel();
+
+        inventory.setItem(4, plugin.items().icon(Material.EMERALD, 0, cfg("gui.elf-header-name"),
+                Text.rep(plugin.getConfig().getStringList("gui.elf-header-lore"), "%cost%", cost)));
+        accent(3, Material.LIME_STAINED_GLASS_PANE);
+        accent(5, Material.LIME_STAINED_GLASS_PANE);
+        inventory.setItem(31, plugin.items().icon(Material.ARROW, 0, cfg("gui.elf-back-name"), null));
+
         int[] slots = slotsFor(Math.max(0, max - 1));
         int idx = 0;
         for (int target = 2; target <= max && idx < slots.length; target++) {
             PresentTier tier = plugin.tier(target);
             if (tier == null) continue;
             int from = target - 1;
-            slotToTarget.put(slots[idx], target);
+            int slot = slots[idx++];
+            slotToTarget.put(slot, target);
             ItemStack icon = plugin.items().icon(tier.material, tier.model,
                     Text.rep(cfg("gui.elf-name"), "%level%", target),
                     Text.rep(plugin.getConfig().getStringList("gui.elf-lore"),
                             "%from%", from, "%cost%", cost, "%have%", plugin.items().count(p, from)));
-            inventory.setItem(slots[idx], icon);
-            idx++;
+            inventory.setItem(slot, icon);
+            accent(slot - 9, tier.pane);
+            accent(slot + 9, tier.pane);
         }
     }
 
     @Override
     public void click(Player p, int slot, ClickType type) {
+        if (slot == 31) {
+            new ShopGui(plugin).open(p);
+            return;
+        }
         Integer target = slotToTarget.get(slot);
         if (target == null) return;
         PresentTier tier = plugin.tier(target);

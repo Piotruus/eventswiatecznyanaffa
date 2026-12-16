@@ -31,20 +31,29 @@ public final class ShopGui extends Gui {
 
     @Override
     protected void render(Player p) {
-        inventory.clear();
         slotMap.clear();
-        border();
+        frame();
         long bal = plugin.data().get(p.getUniqueId());
 
+        // naglowek: saldo na srodku gornej ramki
         inventory.setItem(4, plugin.items().snowflake(cfg("gui.balance-name"),
                 Text.rep(plugin.getConfig().getStringList("gui.balance-lore"), "%balance%", Text.num(bal))));
+        // ozdobne szyby po bokach naglowka
+        accent(3, Material.CYAN_STAINED_GLASS_PANE);
+        accent(5, Material.CYAN_STAINED_GLASS_PANE);
 
         List<PresentTier> list = List.copyOf(plugin.tiers());
         int[] slots = slotsFor(list.size());
         for (int i = 0; i < slots.length && i < list.size(); i++) {
             PresentTier t = list.get(i);
-            slotMap.put(slots[i], t);
-            inventory.setItem(slots[i], plugin.items().presentIcon(t, bal));
+            int slot = slots[i];
+            slotMap.put(slot, t);
+            inventory.setItem(slot, plugin.items().presentIcon(t, bal));
+            // "podswietlenie" w kolorze prezentu: szyba nad + metka z cena pod spodem
+            accent(slot - 9, t.pane);
+            accent(slot + 9, t.pane,
+                    Text.rep(cfg("gui.price-tag-name"), "%price%", Text.num(t.price)),
+                    plugin.getConfig().getStringList("gui.price-tag-lore"));
         }
 
         inventory.setItem(36, plugin.items().icon(Material.BOOK, 0, cfg("gui.top-name"),
@@ -53,7 +62,8 @@ public final class ShopGui extends Gui {
                 Text.rep(plugin.getConfig().getStringList("gui.info-lore"),
                         "%chance%", plugin.settings().chance(), "%turbo%", plugin.turbo().describe(p))));
         inventory.setItem(44, plugin.items().icon(Material.EMERALD, 0, cfg("gui.elf-link-name"),
-                plugin.getConfig().getStringList("gui.elf-link-lore")));
+                Text.rep(plugin.getConfig().getStringList("gui.elf-link-lore"),
+                        "%cost%", plugin.getConfig().getInt("elf.cost", 32))));
     }
 
     @Override

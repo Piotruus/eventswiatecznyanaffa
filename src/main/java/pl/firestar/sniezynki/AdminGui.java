@@ -19,9 +19,8 @@ public final class AdminGui extends Gui {
 
     @Override
     protected void render(Player p) {
-        inventory.clear();
         giveSlots.clear();
-        border();
+        frame();
         Settings st = plugin.settings();
         Items it = plugin.items();
 

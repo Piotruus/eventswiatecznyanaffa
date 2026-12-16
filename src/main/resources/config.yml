@@ -53,8 +53,9 @@ elf:
   cost: 32
 
 # ------------------------------------------------------------
-#  Prezenty (skrzynki). Klucz = poziom (1, 2, 3, ...)
+#  Prezenty (skrzynki) - 3 poziomy. Klucz = poziom (1, 2, 3)
 #  model / model-open = custom model data z resource packa
+#  pane = kolor szyb "podswietlajacych" prezent w GUI
 #  rewards:
 #    type SNOWFLAKES: min, max
 #    type ITEM:       material, amount, name (opcjonalnie)
@@ -63,17 +64,21 @@ elf:
 # ------------------------------------------------------------
 presents:
   1:
-    name: "<gradient:#8CFF8C:#2ECC40><bold>Świąteczny Prezent</bold></gradient> <dark_gray>[<green>Poz. 1<dark_gray>]"
+    name: "<gradient:#B6FFB6:#2ECC40><bold>❄ Zimowy Prezent</bold></gradient>"
     price: 25
     material: PAPER
     model: 4101
     model-open: 4111
+    pane: LIME_STAINED_GLASS_PANE
     lore:
       - ""
-      - "&7Zwykły prezent od Grincha."
-      - "&7Zawiera drobne nagrody."
+      - "&8▪ &7Rzadkość: &a&lZWYKŁY"
+      - "&8▪ &7Poziom: &a★&8★★ &8(1/3)"
       - ""
-      - "&e➤ &7Postaw go na ziemi, aby otworzyć!"
+      - "&7Skrywa drobne nagrody:"
+      - " &8• &fśnieżynki, jedzenie, surowce"
+      - ""
+      - "&e➤ &7Postaw na ziemi, aby otworzyć!"
     rewards:
       - { type: SNOWFLAKES, min: 5, max: 15, weight: 40 }
       - { type: ITEM, material: IRON_INGOT, amount: 16, name: "&f16x Sztabka żelaza", weight: 25 }
@@ -81,103 +86,110 @@ presents:
       - { type: ITEM, material: DIAMOND, amount: 2, name: "&b2x Diament", weight: 10 }
       - { type: ITEM, material: GOLDEN_APPLE, amount: 2, name: "&e2x Złote jabłko", weight: 5 }
   2:
-    name: "<gradient:#7DFFF0:#1ABCB0><bold>Lodowy Prezent</bold></gradient> <dark_gray>[<aqua>Poz. 2<dark_gray>]"
-    price: 90
+    name: "<gradient:#B8F8FF:#1ABCB0><bold>✦ Lodowy Prezent</bold></gradient>"
+    price: 120
     material: PAPER
     model: 4102
     model-open: 4112
+    pane: CYAN_STAINED_GLASS_PANE
     lore:
       - ""
-      - "&7Chłodny prezent z lepszymi nagrodami."
+      - "&8▪ &7Rzadkość: &b&lRZADKI"
+      - "&8▪ &7Poziom: &b★★&8★ &8(2/3)"
       - ""
-      - "&e➤ &7Postaw go na ziemi, aby otworzyć!"
+      - "&7Skrywa cenniejsze nagrody:"
+      - " &8• &fdiamenty, jabłka, doświadczenie"
+      - ""
+      - "&e➤ &7Postaw na ziemi, aby otworzyć!"
     rewards:
-      - { type: SNOWFLAKES, min: 20, max: 50, weight: 40 }
+      - { type: SNOWFLAKES, min: 30, max: 90, weight: 40 }
       - { type: ITEM, material: DIAMOND, amount: 8, name: "&b8x Diament", weight: 25 }
       - { type: ITEM, material: GOLDEN_APPLE, amount: 8, name: "&e8x Złote jabłko", weight: 15 }
       - { type: ITEM, material: EXPERIENCE_BOTTLE, amount: 32, name: "&a32x Butelka doświadczenia", weight: 15 }
       - { type: ITEM, material: ENCHANTED_GOLDEN_APPLE, amount: 1, name: "&d&lEnchantowane jabłko", weight: 5, broadcast: true }
   3:
-    name: "<gradient:#FF5555:#FFFFFF><bold>Cukierkowy Prezent</bold></gradient> <dark_gray>[<red>Poz. 3<dark_gray>]"
-    price: 300
+    name: "<gradient:#FFF08A:#FF5555><bold>★ Legendarny Prezent</bold></gradient>"
+    price: 450
     material: PAPER
     model: 4103
     model-open: 4113
+    pane: ORANGE_STAINED_GLASS_PANE
     lore:
       - ""
-      - "&7Rzadki prezent w cukierkowe paski."
-      - "&7Szansa na naprawdę wielkie nagrody!"
+      - "&8▪ &7Rzadkość: &6&lLEGENDARNY"
+      - "&8▪ &7Poziom: &6★★★ &8(3/3)"
       - ""
-      - "&e➤ &7Postaw go na ziemi, aby otworzyć!"
+      - "&7Skrywa wielkie skarby:"
+      - " &8• &fnetheryt, elytra, gwiazdy netheru"
+      - ""
+      - "&e➤ &7Postaw na ziemi, aby otworzyć!"
     rewards:
-      - { type: SNOWFLAKES, min: 80, max: 200, weight: 35 }
-      - { type: ITEM, material: NETHERITE_INGOT, amount: 2, name: "&8&l2x Sztabka netherytu", weight: 20 }
-      - { type: ITEM, material: DIAMOND_BLOCK, amount: 8, name: "&b&l8x Blok diamentu", weight: 20 }
+      - { type: SNOWFLAKES, min: 150, max: 500, weight: 35, broadcast: true }
+      - { type: ITEM, material: NETHERITE_INGOT, amount: 3, name: "&8&l3x Sztabka netherytu", weight: 22 }
       - { type: ITEM, material: TOTEM_OF_UNDYING, amount: 2, name: "&e2x Totem nieśmiertelności", weight: 15 }
-      - { type: ITEM, material: ENCHANTED_GOLDEN_APPLE, amount: 5, name: "&d&l5x Enchantowane jabłko", weight: 10, broadcast: true }
-  4:
-    name: "<gradient:#FFE23C:#FF9A1F><bold>Legendarny Prezent</bold></gradient> <dark_gray>[<gold>Poz. 4<dark_gray>]"
-    price: 1000
-    material: PAPER
-    model: 4104
-    model-open: 4114
-    lore:
-      - ""
-      - "&7Najcenniejszy prezent Grincha."
-      - "&7Każde otwarcie to święto!"
-      - ""
-      - "&e➤ &7Postaw go na ziemi, aby otworzyć!"
-    rewards:
-      - { type: SNOWFLAKES, min: 300, max: 800, weight: 35, broadcast: true }
-      - { type: ITEM, material: NETHERITE_BLOCK, amount: 2, name: "&8&l2x Blok netherytu", weight: 25, broadcast: true }
-      - { type: ITEM, material: ELYTRA, amount: 1, name: "&f&lElytra", weight: 15, broadcast: true }
-      - { type: ITEM, material: BEACON, amount: 1, name: "&b&lNawigacyjna latarnia", weight: 15, broadcast: true }
-      - { type: ITEM, material: NETHER_STAR, amount: 3, name: "&e&l3x Gwiazda Netheru", weight: 10, broadcast: true }
+      - { type: ITEM, material: ENCHANTED_GOLDEN_APPLE, amount: 5, name: "&d&l5x Enchantowane jabłko", weight: 12, broadcast: true }
+      - { type: ITEM, material: ELYTRA, amount: 1, name: "&f&lElytra", weight: 8, broadcast: true }
+      - { type: ITEM, material: NETHER_STAR, amount: 3, name: "&e&l3x Gwiazda Netheru", weight: 8, broadcast: true }
 
 # ------------------------------------------------------------
 #  GUI
 # ------------------------------------------------------------
 gui:
-  shop-title: "<gradient:#55FFFF:#FFFFFF><bold>❄ Pomocnik Grincha</bold></gradient>"
-  elf-title: "<gradient:#7CFF7C:#FFFFFF><bold>🎄 Elf - Ulepszanie prezentów</bold></gradient>"
-  admin-title: "<gradient:#FF5555:#FFAA00><bold>⚙ Panel Śnieżynek</bold></gradient>"
-  balance-name: "<gradient:#7DE8FF:#FFFFFF><bold>Twoje śnieżynki</bold></gradient>"
+  shop-title: "<gradient:#7DE8FF:#FFFFFF><bold>❄  Pomocnik Grincha  ❄</bold></gradient>"
+  elf-title: "<gradient:#9CFF9C:#FFFFFF><bold>✿  Elf - Ulepszanie  ✿</bold></gradient>"
+  admin-title: "<gradient:#FF5555:#FFAA00><bold>⚙  Panel Śnieżynek  ⚙</bold></gradient>"
+  balance-name: "<gradient:#7DE8FF:#FFFFFF><bold>❄ Twoje śnieżynki</bold></gradient>"
   balance-lore:
     - ""
-    - "&7Stan konta: &b%balance% ❄"
+    - "&8▪ &7Stan konta: &b&l%balance% ❄"
     - ""
     - "&7Zdobywaj je kopiąc &fkamień&7!"
   shop-lore:
     - ""
-    - "&7Cena: &b%price% ❄"
-    - "&7Masz: &b%balance% ❄"
+    - "&8&m                              "
+    - "&8▪ &7Cena: &b&l%price% ❄"
+    - "&8▪ &7Twoje saldo: &b%balance% ❄"
+    - "&8&m                              "
     - ""
-    - "&a▸ &fLPM &7- kup &f1 szt."
-    - "&a▸ &fPPM &7- kup &f5 szt."
-    - "&a▸ &fShift+LPM &7- kup &f10 szt."
-  info-name: "<gradient:#FFE23C:#FF9A1F><bold>Jak zdobyć śnieżynki?</bold></gradient>"
+    - "&a▸ &fLPM &8- &7kup &f1 szt."
+    - "&a▸ &fPPM &8- &7kup &f5 szt."
+    - "&a▸ &fShift+LPM &8- &7kup &f10 szt."
+  price-tag-name: "&8▪ &7Cena: &b&l%price% ❄"
+  price-tag-lore:
+    - ""
+    - "&7Kliknij prezent powyżej,"
+    - "&7aby go kupić."
+  info-name: "<gradient:#FFE23C:#FF9A1F><bold>✦ Jak zdobyć śnieżynki?</bold></gradient>"
   info-lore:
     - ""
-    - "&7Kop każdy rodzaj kamienia,"
-    - "&7a z szansą &b%chance%%&7 wpadnie"
-    - "&7śnieżynka!"
+    - "&8▪ &7Kop każdy rodzaj &fkamienia&7"
+    - "&8▪ &7Szansa na drop: &b%chance%%"
+    - "&8▪ &7Złota śnieżynka: &6x5 &7(rzadko!)"
     - ""
-    - "&7Aktualne TURBO: %turbo%"
-  top-name: "<gradient:#FFE23C:#FF9A1F><bold>Ranking śnieżynek</bold></gradient>"
+    - "&8▪ &7Aktualne TURBO: %turbo%"
+  top-name: "<gradient:#FFE23C:#FF9A1F><bold>★ Ranking śnieżynek</bold></gradient>"
   top-lore:
     - ""
     - "&7Kliknij, aby zobaczyć &fTOP 10&7."
-  elf-link-name: "<gradient:#7CFF7C:#FFFFFF><bold>Elf</bold></gradient>"
+  elf-link-name: "<gradient:#9CFF9C:#FFFFFF><bold>✿ Elf</bold></gradient>"
   elf-link-lore:
     - ""
-    - "&7Ulepszaj prezenty u Elfa!"
-  elf-name: "<gradient:#7CFF7C:#FFFFFF><bold>Stwórz prezent %level% poziomu</bold></gradient>"
+    - "&7Połącz &f%cost% &7prezentów w &fjeden lepszy&7!"
+    - ""
+    - "&e➤ &7Kliknij, aby otworzyć"
+  elf-header-name: "<gradient:#9CFF9C:#FFFFFF><bold>✿ Warsztat Elfa</bold></gradient>"
+  elf-header-lore:
+    - ""
+    - "&7Połącz &f%cost% &7prezentów niższego"
+    - "&7poziomu w &fjeden wyższego&7."
+  elf-back-name: "&c« Wróć do sklepu"
+  elf-name: "<gradient:#9CFF9C:#FFFFFF><bold>✿ Stwórz prezent %level% poziomu</bold></gradient>"
   elf-lore:
     - ""
     - "&7Aby wytworzyć potrzebujesz:"
-    - "&b» &fPrezent poz. %from% &7x%cost% &8(masz: %have%)"
+    - "&8▪ &fPrezent poz. %from% &7x%cost% &8(masz: &f%have%&8)"
     - ""
-    - "&e» Kliknij, aby wytworzyć!"
+    - "&e➤ &7Kliknij, aby wytworzyć!"
 
 # ------------------------------------------------------------
 #  Wiadomosci

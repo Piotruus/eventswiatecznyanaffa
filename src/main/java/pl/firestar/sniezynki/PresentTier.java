@@ -16,18 +16,20 @@ public final class PresentTier {
     public final Material material;
     public final int model;
     public final int modelOpen;
+    public final Material pane;
     public final List<String> lore;
     public final List<Reward> rewards;
     private final int totalWeight;
 
     private PresentTier(int level, String name, long price, Material material, int model, int modelOpen,
-                        List<String> lore, List<Reward> rewards) {
+                        Material pane, List<String> lore, List<Reward> rewards) {
         this.level = level;
         this.name = name;
         this.price = price;
         this.material = material;
         this.model = model;
         this.modelOpen = modelOpen;
+        this.pane = pane;
         this.lore = lore;
         this.rewards = rewards;
         int w = 0;
@@ -41,6 +43,7 @@ public final class PresentTier {
         for (Map<?, ?> m : s.getMapList("rewards")) rewards.add(Reward.from(m));
         return new PresentTier(level, s.getString("name", "Prezent " + level), s.getLong("price", 10), mat,
                 s.getInt("model", 4100 + level), s.getInt("model-open", 4110 + level),
+                Items.mat(s.getString("pane"), Material.LIGHT_BLUE_STAINED_GLASS_PANE),
                 s.getStringList("lore"), rewards);
     }
 

@@ -7,8 +7,8 @@ Wynik: katalog resourcepack/ (ten sam, ktory Actions pakuje do zip).
 
 Custom model data (zgodne z config.yml):
   4001            - sniezynka
-  4101..4104      - prezenty poz. 1..4 (zamkniete)
-  4111..4114      - prezenty poz. 1..4 (otwarte, uzywane w animacji)
+  4101..4103      - prezenty poz. 1..3 (zamkniete)
+  4111..4113      - prezenty poz. 1..3 (otwarte, uzywane w animacji)
 """
 import json
 import os
@@ -69,9 +69,8 @@ def make_snowflake():
 # ----------------------------------------------------------------- prezenty
 TIERS = {
     1: dict(body=(60, 170, 70), ribbon=(245, 245, 245), bow=(210, 45, 45), candy=False, sparkle=False),
-    2: dict(body=(40, 185, 190), ribbon=(240, 245, 250), bow=(225, 232, 240), candy=False, sparkle=False),
-    3: dict(body=(205, 40, 45), ribbon=(236, 190, 45), bow=(240, 200, 55), candy=True, sparkle=False),
-    4: dict(body=(125, 60, 200), ribbon=(255, 215, 60), bow=(255, 220, 70), candy=False, sparkle=True),
+    2: dict(body=(40, 185, 190), ribbon=(240, 245, 250), bow=(225, 232, 240), candy=False, sparkle=True),
+    3: dict(body=(205, 40, 45), ribbon=(236, 190, 45), bow=(255, 220, 70), candy=True, sparkle=False),
 }
 SPARKLES = [(3, 3), (11, 4), (4, 11), (12, 12), (2, 8), (13, 8), (8, 2), (9, 13)]
 

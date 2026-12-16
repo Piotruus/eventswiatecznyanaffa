@@ -39,8 +39,8 @@ NPC (Citizens): komenda `grinch` / `elf` wykonywana **jako gracz**.
 | Wartość | Co |
 |---|---|
 | 4001 | śnieżynka |
-| 4101–4104 | prezenty poz. 1–4 |
-| 4111–4114 | prezenty otwarte (animacja) |
+| 4101–4103 | prezenty poz. 1–3 |
+| 4111–4113 | prezenty otwarte (animacja) |
 
 Własne tekstury: podmień PNG w `resourcepack/assets/firestar/textures/item/` albo
 przegeneruj pack: `python3 tools/generate_resourcepack.py` (wymaga `pip install pillow`).
