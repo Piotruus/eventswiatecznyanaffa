@@ -70,7 +70,7 @@ def make_snowflake():
 TIERS = {
     1: dict(body=(60, 170, 70), ribbon=(245, 245, 245), bow=(210, 45, 45), candy=False, sparkle=False),
     2: dict(body=(40, 185, 190), ribbon=(240, 245, 250), bow=(225, 232, 240), candy=False, sparkle=True),
-    3: dict(body=(205, 40, 45), ribbon=(236, 190, 45), bow=(255, 220, 70), candy=True, sparkle=False),
+    3: dict(body=(235, 85, 165), ribbon=(255, 215, 90), bow=(255, 130, 195), candy=True, sparkle=False),
 }
 SPARKLES = [(3, 3), (11, 4), (4, 11), (12, 12), (2, 8), (13, 8), (8, 2), (9, 13)]
 

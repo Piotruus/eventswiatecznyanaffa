@@ -9,23 +9,27 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Sklep Pomocnika Grincha - prezenty za sniezynki. */
+/** Sklep Pomocnika Grincha - czyste, 3-rzedowe menu bez szyb. */
 public final class ShopGui extends Gui {
+    private static final int SLOT_BALANCE = 4;
+    private static final int SLOT_TOP = 20;
+    private static final int SLOT_INFO = 22;
+    private static final int SLOT_ELF = 24;
     private final Map<Integer, PresentTier> slotMap = new HashMap<>();
 
     public ShopGui(FirestarSniezynki plugin) {
         super(plugin);
-        create(45, cfg("gui.shop-title"));
+        create(27, cfg("gui.shop-title"));
     }
 
     private static int[] slotsFor(int n) {
         return switch (n) {
             case 0 -> new int[0];
-            case 1 -> new int[]{22};
-            case 2 -> new int[]{21, 23};
-            case 3 -> new int[]{20, 22, 24};
-            case 4 -> new int[]{19, 21, 23, 25};
-            default -> new int[]{19, 20, 21, 22, 23, 24, 25};
+            case 1 -> new int[]{13};
+            case 2 -> new int[]{12, 14};
+            case 3 -> new int[]{11, 13, 15};
+            case 4 -> new int[]{10, 12, 14, 16};
+            default -> new int[]{10, 11, 12, 13, 14, 15, 16};
         };
     }
 
@@ -35,33 +39,23 @@ public final class ShopGui extends Gui {
         frame();
         long bal = plugin.data().get(p.getUniqueId());
 
-        // naglowek: saldo na srodku gornej ramki
-        inventory.setItem(4, plugin.items().snowflake(cfg("gui.balance-name"),
+        inventory.setItem(SLOT_BALANCE, plugin.items().snowflake(cfg("gui.balance-name"),
                 Text.rep(plugin.getConfig().getStringList("gui.balance-lore"), "%balance%", Text.num(bal))));
-        // ozdobne szyby po bokach naglowka
-        accent(3, Material.CYAN_STAINED_GLASS_PANE);
-        accent(5, Material.CYAN_STAINED_GLASS_PANE);
 
         List<PresentTier> list = List.copyOf(plugin.tiers());
         int[] slots = slotsFor(list.size());
         for (int i = 0; i < slots.length && i < list.size(); i++) {
             PresentTier t = list.get(i);
-            int slot = slots[i];
-            slotMap.put(slot, t);
-            inventory.setItem(slot, plugin.items().presentIcon(t, bal));
-            // "podswietlenie" w kolorze prezentu: szyba nad + metka z cena pod spodem
-            accent(slot - 9, t.pane);
-            accent(slot + 9, t.pane,
-                    Text.rep(cfg("gui.price-tag-name"), "%price%", Text.num(t.price)),
-                    plugin.getConfig().getStringList("gui.price-tag-lore"));
+            slotMap.put(slots[i], t);
+            inventory.setItem(slots[i], plugin.items().presentIcon(t, bal));
         }
 
-        inventory.setItem(36, plugin.items().icon(Material.BOOK, 0, cfg("gui.top-name"),
+        inventory.setItem(SLOT_TOP, plugin.items().icon(Material.BOOK, 0, cfg("gui.top-name"),
                 plugin.getConfig().getStringList("gui.top-lore")));
-        inventory.setItem(40, plugin.items().icon(Material.DIAMOND_PICKAXE, 0, cfg("gui.info-name"),
+        inventory.setItem(SLOT_INFO, plugin.items().icon(Material.DIAMOND_PICKAXE, 0, cfg("gui.info-name"),
                 Text.rep(plugin.getConfig().getStringList("gui.info-lore"),
                         "%chance%", plugin.settings().chance(), "%turbo%", plugin.turbo().describe(p))));
-        inventory.setItem(44, plugin.items().icon(Material.EMERALD, 0, cfg("gui.elf-link-name"),
+        inventory.setItem(SLOT_ELF, plugin.items().icon(Material.EMERALD, 0, cfg("gui.elf-link-name"),
                 Text.rep(plugin.getConfig().getStringList("gui.elf-link-lore"),
                         "%cost%", plugin.getConfig().getInt("elf.cost", 32))));
     }
@@ -78,10 +72,10 @@ public final class ShopGui extends Gui {
             buy(p, t, amount);
             return;
         }
-        if (slot == 36) {
+        if (slot == SLOT_TOP) {
             p.closeInventory();
             plugin.sendTop(p);
-        } else if (slot == 44) {
+        } else if (slot == SLOT_ELF) {
             new ElfGui(plugin).open(p);
         }
     }

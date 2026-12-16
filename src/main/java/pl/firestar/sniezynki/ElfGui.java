@@ -4,27 +4,28 @@ import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
-import org.bukkit.inventory.ItemStack;
 
 import java.util.HashMap;
 import java.util.Map;
 
-/** Elf - ulepszanie prezentow (X prezentow poziomu N -> 1 prezent poziomu N+1). */
+/** Elf - ulepszanie prezentow, czyste 3-rzedowe menu bez szyb. */
 public final class ElfGui extends Gui {
+    private static final int SLOT_HEADER = 4;
+    private static final int SLOT_BACK = 22;
     private final Map<Integer, Integer> slotToTarget = new HashMap<>();
 
     public ElfGui(FirestarSniezynki plugin) {
         super(plugin);
-        create(36, cfg("gui.elf-title"));
+        create(27, cfg("gui.elf-title"));
     }
 
     private static int[] slotsFor(int n) {
         return switch (n) {
             case 0 -> new int[0];
-            case 1 -> new int[]{22};
-            case 2 -> new int[]{20, 24};
-            case 3 -> new int[]{19, 22, 25};
-            default -> new int[]{19, 20, 21, 22, 23, 24, 25};
+            case 1 -> new int[]{13};
+            case 2 -> new int[]{12, 14};
+            case 3 -> new int[]{11, 13, 15};
+            default -> new int[]{10, 11, 12, 13, 14, 15, 16};
         };
     }
 
@@ -35,11 +36,9 @@ public final class ElfGui extends Gui {
         int cost = plugin.getConfig().getInt("elf.cost", 32);
         int max = plugin.maxLevel();
 
-        inventory.setItem(4, plugin.items().icon(Material.EMERALD, 0, cfg("gui.elf-header-name"),
+        inventory.setItem(SLOT_HEADER, plugin.items().icon(Material.EMERALD, 0, cfg("gui.elf-header-name"),
                 Text.rep(plugin.getConfig().getStringList("gui.elf-header-lore"), "%cost%", cost)));
-        accent(3, Material.LIME_STAINED_GLASS_PANE);
-        accent(5, Material.LIME_STAINED_GLASS_PANE);
-        inventory.setItem(31, plugin.items().icon(Material.ARROW, 0, cfg("gui.elf-back-name"), null));
+        inventory.setItem(SLOT_BACK, plugin.items().icon(Material.ARROW, 0, cfg("gui.elf-back-name"), null));
 
         int[] slots = slotsFor(Math.max(0, max - 1));
         int idx = 0;
@@ -49,19 +48,16 @@ public final class ElfGui extends Gui {
             int from = target - 1;
             int slot = slots[idx++];
             slotToTarget.put(slot, target);
-            ItemStack icon = plugin.items().icon(tier.material, tier.model,
+            inventory.setItem(slot, plugin.items().icon(tier.material, tier.model,
                     Text.rep(cfg("gui.elf-name"), "%level%", target),
                     Text.rep(plugin.getConfig().getStringList("gui.elf-lore"),
-                            "%from%", from, "%cost%", cost, "%have%", plugin.items().count(p, from)));
-            inventory.setItem(slot, icon);
-            accent(slot - 9, tier.pane);
-            accent(slot + 9, tier.pane);
+                            "%from%", from, "%cost%", cost, "%have%", plugin.items().count(p, from))));
         }
     }
 
     @Override
     public void click(Player p, int slot, ClickType type) {
-        if (slot == 31) {
+        if (slot == SLOT_BACK) {
             new ShopGui(plugin).open(p);
             return;
         }

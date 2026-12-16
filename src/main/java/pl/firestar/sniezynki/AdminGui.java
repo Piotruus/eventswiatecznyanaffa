@@ -14,7 +14,7 @@ public final class AdminGui extends Gui {
 
     public AdminGui(FirestarSniezynki plugin) {
         super(plugin);
-        create(54, cfg("gui.admin-title"));
+        create(45, cfg("gui.admin-title"));
     }
 
     @Override
@@ -57,7 +57,7 @@ public final class AdminGui extends Gui {
         List<PresentTier> list = List.copyOf(plugin.tiers());
         for (int i = 0; i < list.size() && i < 7; i++) {
             PresentTier t = list.get(i);
-            int slot = 28 + i;
+            int slot = 29 + i;
             giveSlots.put(slot, t);
             inventory.setItem(slot, it.present(t, 1, false));
             var meta = inventory.getItem(slot).getItemMeta();
@@ -66,11 +66,11 @@ public final class AdminGui extends Gui {
             inventory.getItem(slot).setItemMeta(meta);
         }
 
-        inventory.setItem(40, it.snowflake("<gradient:#7DE8FF:#FFFFFF><bold>Status</bold></gradient>", List.of(
+        inventory.setItem(4, it.snowflake("<gradient:#7DE8FF:#FFFFFF><bold>Status</bold></gradient>", List.of(
                 "", "&7Szansa: &b" + st.chance() + "%", "&7Drop: &b" + st.min() + "-" + st.max(),
                 "&7Globalne TURBO: " + plugin.turbo().describe(null),
                 "&7Pozostało: &f" + Text.time(plugin.turbo().remainingSeconds()))));
-        inventory.setItem(49, it.icon(Material.OAK_DOOR, 0, "&7Zamknij", null));
+        inventory.setItem(40, it.icon(Material.OAK_DOOR, 0, "&7Zamknij", null));
     }
 
     @Override
@@ -98,7 +98,7 @@ public final class AdminGui extends Gui {
             plugin.msg(p, "admin-reloaded");
         } else if (slot == 21) {
             st.resetOverrides();
-        } else if (slot == 49) {
+        } else if (slot == 40) {
             p.closeInventory();
             return;
         } else if (giveSlots.containsKey(slot)) {
