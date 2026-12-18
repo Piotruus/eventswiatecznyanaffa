@@ -67,9 +67,11 @@ public final class PresentTier {
         public final int max;
         public final int weight;
         public final boolean broadcast;
+        public final int model;
+        public final String itemName;
 
         private Reward(String type, String name, String command, Material material, int amount, int min, int max,
-                       int weight, boolean broadcast) {
+                       int weight, boolean broadcast, int model, String itemName) {
             this.type = type;
             this.name = name;
             this.command = command;
@@ -79,10 +81,12 @@ public final class PresentTier {
             this.max = max;
             this.weight = weight;
             this.broadcast = broadcast;
+            this.model = model;
+            this.itemName = itemName;
         }
 
         static Reward fallback() {
-            return new Reward("SNOWFLAKES", "", "", Material.STONE, 1, 1, 5, 1, false);
+            return new Reward("SNOWFLAKES", "", "", Material.STONE, 1, 1, 5, 1, false, 0, "");
         }
 
         static Reward from(Map<?, ?> m) {
@@ -91,7 +95,7 @@ public final class PresentTier {
             int max = Math.max(min, num(m, "max", min));
             return new Reward(type, str(m, "name", ""), str(m, "command", ""),
                     Items.mat(str(m, "material", "STONE"), Material.STONE), num(m, "amount", 1), min, max,
-                    num(m, "weight", 10), bool(m, "broadcast"));
+                    num(m, "weight", 10), bool(m, "broadcast"), num(m, "model", 0), str(m, "item-name", ""));
         }
 
         private static String str(Map<?, ?> m, String k, String d) {

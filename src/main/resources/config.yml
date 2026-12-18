@@ -112,12 +112,16 @@ presents:
       - ""
       - "&e➤ &7Postaw na ziemi, aby otworzyć"
     rewards:
-      - { type: SNOWFLAKES, min: 150, max: 500, weight: 35, broadcast: true }
-      - { type: ITEM, material: NETHERITE_INGOT, amount: 3, name: "&8&l3x Sztabka netherytu", weight: 22 }
-      - { type: ITEM, material: TOTEM_OF_UNDYING, amount: 2, name: "&e2x Totem nieśmiertelności", weight: 15 }
-      - { type: ITEM, material: ENCHANTED_GOLDEN_APPLE, amount: 5, name: "&d&l5x Enchantowane jabłko", weight: 12, broadcast: true }
-      - { type: ITEM, material: ELYTRA, amount: 1, name: "&f&lElytra", weight: 8, broadcast: true }
-      - { type: ITEM, material: NETHER_STAR, amount: 3, name: "&e&l3x Gwiazda Netheru", weight: 8, broadcast: true }
+      - { type: SNOWFLAKES, min: 150, max: 500, weight: 30, broadcast: true }
+      # wlasne itemy z resource packa: material + model (custom model data) + item-name
+      - { type: ITEM, material: PAPER, model: 811, amount: 8, item-name: "&cBalonix", name: "&c8x Balonix", weight: 20 }
+      - { type: ITEM, material: NETHERITE_INGOT, amount: 3, name: "&8&l3x Sztabka netherytu", weight: 15 }
+      - { type: ITEM, material: TOTEM_OF_UNDYING, amount: 2, name: "&e2x Totem nieśmiertelności", weight: 12 }
+      - { type: ITEM, material: ENCHANTED_GOLDEN_APPLE, amount: 5, name: "&d&l5x Enchantowane jabłko", weight: 10, broadcast: true }
+      - { type: ITEM, material: ELYTRA, amount: 1, name: "&f&lElytra", weight: 7, broadcast: true }
+      - { type: ITEM, material: NETHER_STAR, amount: 3, name: "&e&l3x Gwiazda Netheru", weight: 6, broadcast: true }
+      # szablon na kolejne wlasne itemy (odkomentuj i wpisz material + model):
+      # - { type: ITEM, material: PAPER, model: NUMER, amount: 1, item-name: "&6Nazwa", name: "&6Nazwa", weight: 5, broadcast: true }
 
 # ------------------------------------------------------------
 #  GUI (skromne, bez szyb; tytuly i nazwy przyciskow malymi kapitalikami)

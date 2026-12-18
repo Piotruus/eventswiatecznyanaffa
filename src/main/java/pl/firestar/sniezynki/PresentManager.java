@@ -20,6 +20,7 @@ import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Transformation;
 import org.joml.Quaternionf;
@@ -220,7 +221,14 @@ public final class PresentManager implements Listener {
                     shown = r.name.isEmpty() ? "&b+" + amt + " ❄ śnieżynek" : r.name.replace("%amount%", String.valueOf(amt));
                 }
                 case "ITEM" -> {
-                    giveItem(p, new ItemStack(r.material, Math.max(1, r.amount)));
+                    ItemStack given = new ItemStack(r.material, Math.max(1, r.amount));
+                    if (r.model > 0 || !r.itemName.isEmpty()) {
+                        ItemMeta meta = given.getItemMeta();
+                        if (r.model > 0) meta.setCustomModelData(r.model);
+                        if (!r.itemName.isEmpty()) meta.displayName(Text.item(r.itemName));
+                        given.setItemMeta(meta);
+                    }
+                    giveItem(p, given);
                     shown = r.name.isEmpty()
                             ? "&f" + r.amount + "x " + r.material.name().toLowerCase().replace('_', ' ')
                             : r.name;
