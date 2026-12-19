@@ -5,7 +5,9 @@ import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /** Elf - ulepszanie prezentow, czyste 3-rzedowe menu bez szyb. */
@@ -48,10 +50,20 @@ public final class ElfGui extends Gui {
             int from = target - 1;
             int slot = slots[idx++];
             slotToTarget.put(slot, target);
+            int have = plugin.items().count(p, from);
+            List<String> lore = new ArrayList<>(Text.rep(plugin.getConfig().getStringList("gui.elf-lore"),
+                    "%from%", from, "%cost%", cost, "%have%", have));
+            int bars = 10;
+            int filled = cost > 0 ? (int) Math.round(Math.min(1.0, (double) have / cost) * bars) : bars;
+            String bar = "&a" + "▰".repeat(filled) + "&8" + "▱".repeat(bars - filled);
+            List<String> extra = List.of(
+                    Text.rep(plugin.getConfig().getString("gui.elf-progress", "&7Postęp: %bar% &f%have%&8/&f%cost%"),
+                            "%bar%", bar, "%have%", have, "%cost%", cost),
+                    Text.rep(plugin.getConfig().getString("gui.elf-can", "&7Możesz wytworzyć: &f%can% szt."),
+                            "%can%", cost > 0 ? have / cost : 0));
+            lore.addAll(Math.min(3, lore.size()), extra);
             inventory.setItem(slot, plugin.items().icon(tier.material, tier.model,
-                    Text.rep(cfg("gui.elf-name"), "%level%", target),
-                    Text.rep(plugin.getConfig().getStringList("gui.elf-lore"),
-                            "%from%", from, "%cost%", cost, "%have%", plugin.items().count(p, from))));
+                    Text.rep(cfg("gui.elf-name"), "%level%", target), lore));
         }
     }
 

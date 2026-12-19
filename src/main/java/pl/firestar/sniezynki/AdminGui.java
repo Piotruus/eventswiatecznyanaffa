@@ -62,7 +62,8 @@ public final class AdminGui extends Gui {
             inventory.setItem(slot, it.present(t, 1, false));
             var meta = inventory.getItem(slot).getItemMeta();
             meta.lore(Text.lore(List.of("", "&7Daj sobie ten prezent:",
-                    "&a▸ &fLPM &7- 1 szt.", "&a▸ &fPPM &7- 10 szt.")));
+                    "&a▸ &fLPM &7- 1 szt.", "&a▸ &fPPM &7- 10 szt.",
+                    "&e▸ &fShift+LPM &7- edytuj drop tego prezentu")));
             inventory.getItem(slot).setItemMeta(meta);
         }
 
@@ -103,6 +104,10 @@ public final class AdminGui extends Gui {
             return;
         } else if (giveSlots.containsKey(slot)) {
             PresentTier t = giveSlots.get(slot);
+            if (type == ClickType.SHIFT_LEFT) {
+                new RewardsGui(plugin, t.level).open(p);
+                return;
+            }
             plugin.items().give(p, plugin.items().present(t, right ? 10 : 1, false));
         }
         render(p);

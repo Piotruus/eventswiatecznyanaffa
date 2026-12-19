@@ -4,6 +4,7 @@ import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
@@ -19,7 +20,7 @@ public final class PresentTier {
     public final Material pane;
     public final List<String> lore;
     public final List<Reward> rewards;
-    private final int totalWeight;
+    private final double totalWeight;
 
     private PresentTier(int level, String name, long price, Material material, int model, int modelOpen,
                         Material pane, List<String> lore, List<Reward> rewards) {
@@ -33,7 +34,7 @@ public final class PresentTier {
         this.lore = lore;
         this.rewards = rewards;
         int w = 0;
-        for (Reward r : rewards) w += Math.max(1, r.weight);
+        for (Reward r : rewards) w += Math.max(0.01, r.weight);
         this.totalWeight = w;
     }
 
@@ -47,11 +48,15 @@ public final class PresentTier {
                 s.getStringList("lore"), rewards);
     }
 
+    public PresentTier withRewards(List<Reward> newRewards) {
+        return new PresentTier(level, name, price, material, model, modelOpen, pane, lore, newRewards);
+    }
+
     public Reward roll() {
         if (rewards.isEmpty()) return Reward.fallback();
-        int r = ThreadLocalRandom.current().nextInt(totalWeight);
+        double r = ThreadLocalRandom.current().nextDouble() * totalWeight;
         for (Reward reward : rewards) {
-            r -= Math.max(1, reward.weight);
+            r -= Math.max(0.01, reward.weight);
             if (r < 0) return reward;
         }
         return rewards.get(0);
@@ -65,13 +70,13 @@ public final class PresentTier {
         public final int amount;
         public final int min;
         public final int max;
-        public final int weight;
+        public final double weight;
         public final boolean broadcast;
         public final int model;
         public final String itemName;
 
         private Reward(String type, String name, String command, Material material, int amount, int min, int max,
-                       int weight, boolean broadcast, int model, String itemName) {
+                       double weight, boolean broadcast, int model, String itemName) {
             this.type = type;
             this.name = name;
             this.command = command;
@@ -85,6 +90,58 @@ public final class PresentTier {
             this.itemName = itemName;
         }
 
+        public Reward withWeight(double w) {
+            return new Reward(type, name, command, material, amount, min, max, Math.max(0.01, w), broadcast, model, itemName);
+        }
+
+        public Reward withBroadcast(boolean b) {
+            return new Reward(type, name, command, material, amount, min, max, weight, b, model, itemName);
+        }
+
+        public Reward withItemName(String n) {
+            return new Reward(type, name, command, material, amount, min, max, weight, broadcast, model, n);
+        }
+
+        public Reward withName(String n) {
+            return new Reward(type, n, command, material, amount, min, max, weight, broadcast, model, itemName);
+        }
+
+        public static Reward snowflakes(int min, int max, double weight) {
+            return new Reward("SNOWFLAKES", "", "", Material.STONE, 1, min, Math.max(min, max), Math.max(0.01, weight), false, 0, "");
+        }
+
+        public static Reward item(Material m, int amount, double weight, int model) {
+            return new Reward("ITEM", "", "", m, Math.max(1, amount), 1, 1, Math.max(0.01, weight), false, model, "");
+        }
+
+        public static Reward command(String cmd, double weight) {
+            return new Reward("COMMAND", "&eNagroda", cmd, Material.STONE, 1, 1, 1, Math.max(0.01, weight), false, 0, "");
+        }
+
+        public Map<String, Object> toMap() {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("type", type);
+            if (!name.isEmpty()) m.put("name", name);
+            switch (type) {
+                case "SNOWFLAKES" -> {
+                    m.put("min", min);
+                    m.put("max", max);
+                }
+                case "ITEM" -> {
+                    m.put("material", material.name());
+                    m.put("amount", amount);
+                    if (model > 0) m.put("model", model);
+                    if (!itemName.isEmpty()) m.put("item-name", itemName);
+                }
+                case "COMMAND" -> m.put("command", command);
+                default -> {
+                }
+            }
+            m.put("weight", weight == Math.rint(weight) ? (Object) (int) weight : (Object) weight);
+            if (broadcast) m.put("broadcast", true);
+            return m;
+        }
+
         static Reward fallback() {
             return new Reward("SNOWFLAKES", "", "", Material.STONE, 1, 1, 5, 1, false, 0, "");
         }
@@ -95,7 +152,7 @@ public final class PresentTier {
             int max = Math.max(min, num(m, "max", min));
             return new Reward(type, str(m, "name", ""), str(m, "command", ""),
                     Items.mat(str(m, "material", "STONE"), Material.STONE), num(m, "amount", 1), min, max,
-                    num(m, "weight", 10), bool(m, "broadcast"), num(m, "model", 0), str(m, "item-name", ""));
+                    dbl(m, "weight", 10), bool(m, "broadcast"), num(m, "model", 0), str(m, "item-name", ""));
         }
 
         private static String str(Map<?, ?> m, String k, String d) {
@@ -109,6 +166,18 @@ public final class PresentTier {
             if (o != null) {
                 try {
                     return Integer.parseInt(String.valueOf(o));
+                } catch (NumberFormatException ignored) {
+                }
+            }
+            return d;
+        }
+
+        private static double dbl(Map<?, ?> m, String k, double d) {
+            Object o = m.get(k);
+            if (o instanceof Number n) return n.doubleValue();
+            if (o != null) {
+                try {
+                    return Double.parseDouble(String.valueOf(o).replace(',', '.'));
                 } catch (NumberFormatException ignored) {
                 }
             }

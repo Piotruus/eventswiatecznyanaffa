@@ -80,6 +80,15 @@ public final class Items {
         List<String> lines = new ArrayList<>(Text.rep(t.lore, "%level%", t.level, "%price%", t.price));
         lines.addAll(plugin.getConfig().getStringList("gui.shop-lore"));
         lines = Text.rep(lines, "%price%", Text.num(t.price), "%balance%", Text.num(balance));
+        long count = t.price > 0 ? balance / t.price : 0;
+        lines.add("");
+        if (count > 0) {
+            lines.add(Text.rep(plugin.getConfig().getString("gui.afford-yes", "&aStać Cię na: &f%count% szt."),
+                    "%count%", count));
+        } else {
+            lines.add(Text.rep(plugin.getConfig().getString("gui.afford-no", "&cBrakuje Ci: &f%missing% ❄"),
+                    "%missing%", Text.num(t.price - balance)));
+        }
         ItemMeta meta = it.getItemMeta();
         meta.lore(Text.lore(lines));
         it.setItemMeta(meta);

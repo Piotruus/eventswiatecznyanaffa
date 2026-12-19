@@ -5,6 +5,7 @@ import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -39,8 +40,13 @@ public final class ShopGui extends Gui {
         frame();
         long bal = plugin.data().get(p.getUniqueId());
 
-        inventory.setItem(SLOT_BALANCE, plugin.items().snowflake(cfg("gui.balance-name"),
-                Text.rep(plugin.getConfig().getStringList("gui.balance-lore"), "%balance%", Text.num(bal))));
+        List<String> balanceLore = new ArrayList<>(
+                Text.rep(plugin.getConfig().getStringList("gui.balance-lore"), "%balance%", Text.num(bal)));
+        String minedLine = plugin.getConfig().getString("gui.balance-mined", "&7Wykopane bloki: &f%mined%");
+        if (!minedLine.isEmpty()) {
+            balanceLore.add(Text.rep(minedLine, "%mined%", Text.num(plugin.data().mined(p.getUniqueId()))));
+        }
+        inventory.setItem(SLOT_BALANCE, plugin.items().snowflake(cfg("gui.balance-name"), balanceLore));
 
         List<PresentTier> list = List.copyOf(plugin.tiers());
         int[] slots = slotsFor(list.size());
@@ -52,9 +58,11 @@ public final class ShopGui extends Gui {
 
         inventory.setItem(SLOT_TOP, plugin.items().icon(Material.BOOK, 0, cfg("gui.top-name"),
                 plugin.getConfig().getStringList("gui.top-lore")));
+        String turbo = plugin.turbo().describe(p);
+        if (plugin.turbo().globalActive()) turbo += " &8(" + Text.time(plugin.turbo().remainingSeconds()) + ")";
         inventory.setItem(SLOT_INFO, plugin.items().icon(Material.DIAMOND_PICKAXE, 0, cfg("gui.info-name"),
                 Text.rep(plugin.getConfig().getStringList("gui.info-lore"),
-                        "%chance%", plugin.settings().chance(), "%turbo%", plugin.turbo().describe(p))));
+                        "%chance%", plugin.settings().chance(), "%turbo%", turbo)));
         inventory.setItem(SLOT_ELF, plugin.items().icon(Material.EMERALD, 0, cfg("gui.elf-link-name"),
                 Text.rep(plugin.getConfig().getStringList("gui.elf-link-lore"),
                         "%cost%", plugin.getConfig().getInt("elf.cost", 32))));

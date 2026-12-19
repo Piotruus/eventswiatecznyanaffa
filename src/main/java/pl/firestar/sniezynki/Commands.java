@@ -1,6 +1,7 @@
 package pl.firestar.sniezynki;
 
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -9,6 +10,8 @@ import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Locale;
 import java.util.List;
 import java.util.UUID;
 import java.util.regex.Matcher;
@@ -167,6 +170,8 @@ public final class Commands implements CommandExecutor, TabCompleter {
                 plugin.msg(s, "admin-setting", "%what%", "dropienie", "%value%", on ? "włączone" : "wyłączone");
                 return true;
             }
+            case "drop": case "nagrody":
+                return drop(s, a);
             case "reload": {
                 plugin.reloadAll();
                 plugin.msg(s, "admin-reloaded");
@@ -243,6 +248,7 @@ public final class Commands implements CommandExecutor, TabCompleter {
                 "&f/sa turbo stop [gracz]",
                 "&f/sa prezent <gracz> <poziom> [ilość]",
                 "&f/sa szansa <procent> &8| &f/sa ilosc <min> <max> &8| &f/sa kopanie <on|off>",
+                "&f/sa drop <poziom> ... &8- &7edycja dropu z prezentów (wpisz /sa drop)",
                 "&f/sa reload"
         };
         for (String l : lines) s.sendMessage(Text.c(l));
@@ -253,12 +259,187 @@ public final class Commands implements CommandExecutor, TabCompleter {
         return true;
     }
 
+    // ------------------------------------------------------------------ edycja dropu z prezentow
+
+    private void say(CommandSender s, String text) {
+        s.sendMessage(Text.c(plugin.raw("prefix") + text));
+    }
+
+    private static String describe(PresentTier.Reward r) {
+        String d = switch (r.type) {
+            case "SNOWFLAKES" -> "śnieżynki " + r.min + "-" + r.max;
+            case "ITEM" -> r.material.name() + " x" + r.amount + (r.model > 0 ? " (model " + r.model + ")" : "");
+            case "COMMAND" -> "/" + r.command;
+            default -> r.type;
+        };
+        return (r.name.isEmpty() ? "" : r.name + " &8» &7") + d;
+    }
+
+    private boolean drop(CommandSender s, String[] a) {
+        if (a.length == 2 && s instanceof Player pl) {
+            long l = parseLong(a[1]);
+            if (l > 0 && plugin.tier((int) l) != null) {
+                new RewardsGui(plugin, (int) l).open(pl);
+                return true;
+            }
+        }
+        if (a.length < 3) {
+            String[] help = {
+                    "&b&l❄ &fEdycja dropu z prezentów &8(&7/sa drop&8)",
+                    "&f/sa drop <poziom> &8- &7menu do klikania (waga, usuwanie, ogłoszenie)",
+                    "&f/sa drop <poziom> list",
+                    "&f/sa drop <poziom> add sniezynki <min> <max> <waga>",
+                    "&f/sa drop <poziom> add item <MATERIAL> <ilość> <waga> [model]",
+                    "&f/sa drop <poziom> add komenda <waga> <komenda z %player%>",
+                    "&f/sa drop <poziom> remove <nr>",
+                    "&f/sa drop <poziom> waga <nr> <waga>",
+                    "&f/sa drop <poziom> nazwa <nr> <tekst>",
+                    "&f/sa drop <poziom> broadcast <nr> <on|off>",
+                    "&f/sa drop <poziom> reset &8- &7wraca do wartości z config.yml"
+            };
+            for (String l : help) s.sendMessage(Text.c(l));
+            return true;
+        }
+        long lv = parseLong(a[1]);
+        PresentTier tier = lv > 0 ? plugin.tier((int) lv) : null;
+        if (tier == null) {
+            plugin.msg(s, "invalid-number");
+            return true;
+        }
+        int level = tier.level;
+        List<PresentTier.Reward> list = new ArrayList<>(tier.rewards);
+        String sub = a[2].toLowerCase();
+
+        switch (sub) {
+            case "list": {
+                double total = 0;
+                for (PresentTier.Reward r : list) total += r.weight;
+                say(s, "Nagrody poziomu &f" + level + "&7:");
+                for (int i = 0; i < list.size(); i++) {
+                    PresentTier.Reward r = list.get(i);
+                    double pct = total > 0 ? r.weight * 100.0 / total : 0;
+                    s.sendMessage(Text.c(String.format(Locale.US, " &8%d. &7%s &8- &f%.1f%% &8(waga %s)%s",
+                            i + 1, describe(r), pct, fmtW(r.weight), r.broadcast ? " &8[ogłoszenie]" : "")));
+                }
+                return true;
+            }
+            case "reset": {
+                plugin.resetRewards(level);
+                say(s, "Poziom &f" + level + " &7wrócił do wartości z config.yml.");
+                return true;
+            }
+            case "add": {
+                if (a.length < 4) return usage(s, "/sa drop " + level + " add <sniezynki|item|komenda> ...");
+                PresentTier.Reward r = null;
+                switch (a[3].toLowerCase()) {
+                    case "sniezynki": {
+                        if (a.length < 7) return usage(s, "/sa drop " + level + " add sniezynki <min> <max> <waga>");
+                        long mn = parseLong(a[4]), mx = parseLong(a[5]);
+                        double w = parseDouble(a[6]);
+                        if (mn < 1 || mx < mn || w < 0.01) {
+                            plugin.msg(s, "invalid-number");
+                            return true;
+                        }
+                        r = PresentTier.Reward.snowflakes((int) mn, (int) mx, w);
+                        break;
+                    }
+                    case "item": {
+                        if (a.length < 7) return usage(s, "/sa drop " + level + " add item <MATERIAL> <ilość> <waga> [model]");
+                        Material m = Material.matchMaterial(a[4]);
+                        long amount = parseLong(a[5]);
+                        double w = parseDouble(a[6]);
+                        long model = a.length > 7 ? parseLong(a[7]) : 0;
+                        if (m == null || !m.isItem() || amount < 1 || amount > 64 || w < 0.01 || model < 0) {
+                            plugin.msg(s, "invalid-number");
+                            return true;
+                        }
+                        r = PresentTier.Reward.item(m, (int) amount, w, (int) model);
+                        break;
+                    }
+                    case "komenda": {
+                        if (a.length < 6) return usage(s, "/sa drop " + level + " add komenda <waga> <komenda z %player%>");
+                        double w = parseDouble(a[4]);
+                        if (w < 0.01) {
+                            plugin.msg(s, "invalid-number");
+                            return true;
+                        }
+                        String cmd = String.join(" ", Arrays.copyOfRange(a, 5, a.length));
+                        if (cmd.startsWith("/")) cmd = cmd.substring(1);
+                        r = PresentTier.Reward.command(cmd, w);
+                        break;
+                    }
+                    default:
+                        return usage(s, "/sa drop " + level + " add <sniezynki|item|komenda> ...");
+                }
+                list.add(r);
+                plugin.saveRewards(level, list);
+                say(s, "Dodano nagrodę &fnr " + list.size() + " &7do poziomu &f" + level + "&7. Nazwę zmienisz: &f/sa drop " + level + " nazwa " + list.size() + " <tekst>");
+                return true;
+            }
+            case "remove": case "usun": case "waga": case "nazwa": case "broadcast": {
+                if (a.length < 4) return usage(s, "/sa drop " + level + " " + sub + " <nr> ...");
+                int idx = (int) parseLong(a[3]) - 1;
+                if (idx < 0 || idx >= list.size()) {
+                    plugin.msg(s, "invalid-number");
+                    return true;
+                }
+                PresentTier.Reward r = list.get(idx);
+                switch (sub) {
+                    case "remove": case "usun":
+                        if (list.size() <= 1) {
+                            say(s, "&cPoziom musi mieć co najmniej jedną nagrodę.");
+                            return true;
+                        }
+                        list.remove(idx);
+                        break;
+                    case "waga": {
+                        if (a.length < 5) return usage(s, "/sa drop " + level + " waga <nr> <waga>");
+                        double w = parseDouble(a[4]);
+                        if (w < 0.01) {
+                            plugin.msg(s, "invalid-number");
+                            return true;
+                        }
+                        list.set(idx, r.withWeight(w));
+                        break;
+                    }
+                    case "nazwa": {
+                        if (a.length < 5) return usage(s, "/sa drop " + level + " nazwa <nr> <tekst>");
+                        list.set(idx, r.withName(String.join(" ", Arrays.copyOfRange(a, 4, a.length))));
+                        break;
+                    }
+                    default: {
+                        if (a.length < 5) return usage(s, "/sa drop " + level + " broadcast <nr> <on|off>");
+                        list.set(idx, r.withBroadcast(a[4].equalsIgnoreCase("on") || a[4].equalsIgnoreCase("true")));
+                        break;
+                    }
+                }
+                plugin.saveRewards(level, list);
+                say(s, "Zapisano. Sprawdź: &f/sa drop " + level + " list");
+                return true;
+            }
+            default:
+                return drop(s, new String[]{"drop"});
+        }
+    }
+
     // ------------------------------------------------------------------ pomocnicze
 
     private OfflinePlayer resolve(String name) {
         Player on = Bukkit.getPlayerExact(name);
         if (on != null) return on;
         return Bukkit.getOfflinePlayerIfCached(name);
+    }
+
+    private static double parseDouble(String s) {
+        try {
+            return Double.parseDouble(s.replace(',', '.'));
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+
+    private static String fmtW(double w) {
+        return w == Math.rint(w) ? String.valueOf((long) w) : String.format(Locale.US, "%.2f", w);
     }
 
     private static long parseLong(String s) {
@@ -291,16 +472,21 @@ public final class Commands implements CommandExecutor, TabCompleter {
         } else if (name.equals("sniezkiadmin") && s.hasPermission(ADMIN)) {
             if (a.length == 1) {
                 out.addAll(List.of("give", "take", "set", "sprawdz", "reset", "turbo", "prezent",
-                        "szansa", "ilosc", "kopanie", "reload"));
+                        "szansa", "ilosc", "kopanie", "drop", "reload"));
             } else if (a.length == 2) {
                 switch (a[0].toLowerCase()) {
                     case "turbo" -> out.addAll(List.of("2", "3", "4", "stop"));
                     case "kopanie" -> out.addAll(List.of("on", "off"));
+                    case "drop" -> out.addAll(List.of("1", "2", "3"));
                     case "give", "take", "set", "sprawdz", "reset", "prezent" ->
                             Bukkit.getOnlinePlayers().forEach(p -> out.add(p.getName()));
                     default -> {
                     }
                 }
+            } else if (a.length == 3 && a[0].equalsIgnoreCase("drop")) {
+                out.addAll(List.of("list", "add", "remove", "waga", "nazwa", "broadcast", "reset"));
+            } else if (a.length == 4 && a[0].equalsIgnoreCase("drop") && a[2].equalsIgnoreCase("add")) {
+                out.addAll(List.of("sniezynki", "item", "komenda"));
             } else if (a.length == 3 && a[0].equalsIgnoreCase("turbo")) {
                 out.addAll(List.of("10m", "30m", "1h", "2h"));
             } else if (a.length == 4 && a[0].equalsIgnoreCase("turbo")) {

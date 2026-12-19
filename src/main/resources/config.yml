@@ -14,9 +14,9 @@ snowflake:
 mining:
   enabled: true
   # szansa na sniezynke z jednego bloku (w procentach, np. 4.0 = 4%)
-  chance: 4.0
+  chance: 1.0
   min: 1
-  max: 1
+  max: 4
   # blokowanie farmienia: kamien postawiony przez gracza nie daje sniezynek
   anti-place-abuse: true
   # puste = wszystkie swiaty
@@ -50,7 +50,7 @@ turbo:
 
 elf:
   # ile prezentow nizszego poziomu potrzeba na 1 prezent wyzszego
-  cost: 32
+  cost: 2
 
 # ------------------------------------------------------------
 #  Prezenty (skrzynki) - 3 poziomy od najslabszego do najsilniejszego.
@@ -60,12 +60,15 @@ elf:
 #    type SNOWFLAKES: min, max
 #    type ITEM:       material, amount, name (opcjonalnie)
 #    type COMMAND:    command (konsola, %player%), name
-#    weight = waga losowania, broadcast: true = ogloszenie na czacie
+#    weight = waga losowania (moze byc z przecinkiem, np. 1.9)
+#    broadcast: true = ogloszenie na czacie
+#  Dropy mozna tez edytowac w grze: /sa drop <poziom>
+#  (zmiany z gry zapisuja sie w drops.yml i maja pierwszenstwo)
 # ------------------------------------------------------------
 presents:
   1:
     name: "<gradient:#8CFF8C:#2ECC40>Świąteczny Prezent</gradient>"
-    price: 25
+    price: 300
     material: PAPER
     model: 4101
     model-open: 4111
@@ -76,14 +79,16 @@ presents:
       - ""
       - "&e➤ &7Postaw na ziemi, aby otworzyć"
     rewards:
-      - { type: SNOWFLAKES, min: 5, max: 15, weight: 40 }
-      - { type: ITEM, material: IRON_INGOT, amount: 16, name: "&f16x Sztabka żelaza", weight: 25 }
-      - { type: ITEM, material: COOKED_BEEF, amount: 32, name: "&632x Stek", weight: 20 }
-      - { type: ITEM, material: DIAMOND, amount: 2, name: "&b2x Diament", weight: 10 }
-      - { type: ITEM, material: GOLDEN_APPLE, amount: 2, name: "&e2x Złote jabłko", weight: 5 }
+      - { type: COMMAND, command: "stormitemy giveItem anarchicznaklata %player%", name: "&#00FF45Prezent na Święta", weight: 12 }
+      - { type: COMMAND, command: "stormitemy giveItem anarchicznespodnie %player%", name: "&#00FF45Prezent na Święta", weight: 12 }
+      - { type: COMMAND, command: "stormitemy giveItem anarchicznebuty %player%", name: "&#00FF45Prezent na Święta", weight: 12 }
+      - { type: COMMAND, command: "stormitemy giveItem anarchicznyhelm %player%", name: "&#00FF45Prezent na Święta", weight: 12 }
+      - { type: COMMAND, command: "stormitemy giveItem zaczarowanie 8 %player%", name: "&#00FF45Prezent na Święta", weight: 12 }
+      - { type: COMMAND, command: "stormitemy giveItem piernik 2 %player%", name: "&#00FF45Prezent na Święta", weight: 12 }
+      - { type: COMMAND, command: "stormitemy giveItem sniezynka 2 %player%", name: "&#00FF45Prezent na Święta", weight: 12 }
   2:
     name: "<gradient:#9CF7FF:#2EC4E6>Lodowy Prezent</gradient>"
-    price: 120
+    price: 700
     material: PAPER
     model: 4102
     model-open: 4112
@@ -94,14 +99,23 @@ presents:
       - ""
       - "&e➤ &7Postaw na ziemi, aby otworzyć"
     rewards:
-      - { type: SNOWFLAKES, min: 30, max: 90, weight: 40 }
-      - { type: ITEM, material: DIAMOND, amount: 8, name: "&b8x Diament", weight: 25 }
-      - { type: ITEM, material: GOLDEN_APPLE, amount: 8, name: "&e8x Złote jabłko", weight: 15 }
-      - { type: ITEM, material: EXPERIENCE_BOTTLE, amount: 32, name: "&a32x Butelka doświadczenia", weight: 15 }
-      - { type: ITEM, material: ENCHANTED_GOLDEN_APPLE, amount: 1, name: "&d&lEnchantowane jabłko", weight: 5, broadcast: true }
+      # itemy ze stormitemy: /stormitemy giveItem <przedmiot> [ilosc] [gracz]
+      - { type: COMMAND, command: "stormitemy giveItem anarchicznaklata2 %player%", name: "&#00FFF5Prezent na Święta", weight: 8 }
+      - { type: COMMAND, command: "stormitemy giveItem anarchicznebuty2 %player%", name: "&#00FFF5Prezent na Święta", weight: 12 }
+      - { type: COMMAND, command: "stormitemy giveItem anarchicznespodnie2 %player%", name: "&#00FFF5Prezent na Święta", weight: 10 }
+      - { type: COMMAND, command: "stormitemy giveItem anarchicznyhelm2 %player%", name: "&#00FFF5Prezent na Święta", weight: 8 }
+      - { type: COMMAND, command: "stormitemy giveItem watacukrowa 4 %player%", name: "&#00FFF5Prezent na Święta", weight: 12 }
+      - { type: COMMAND, command: "stormitemy giveItem olaf 4 %player%", name: "&#00FFF5Prezent na Święta", weight: 12 }
+      - { type: COMMAND, command: "stormitemy giveItem balonikzhelem 1 %player%", name: "&#00FFF5Prezent na Święta", weight: 12 }
+      - { type: COMMAND, command: "stormitemy giveItem krewwampira 1 %player%", name: "&#00FFF5Prezent na Święta", weight: 12 }
+      - { type: COMMAND, command: "stormitemy giveItem siekieragrincha %player%", name: "&#00FFF5Prezent na Święta", weight: 3 }
+      - { type: COMMAND, command: "stormitemy giveItem kostkarubika 2 %player%", name: "&#00FFF5Prezent na Święta", weight: 12 }
+      - { type: COMMAND, command: "stormitemy giveItem sniezka 4 %player%", name: "&#00FFF5Prezent na Święta", weight: 12 }
+      # kostiumy i zwierzaki (adminlocker, 14 dni)
+      - { type: COMMAND, command: "adminlocker give costume %player% elfik 14d", name: "&a&lKostium Elfik &7(14 dni)", weight: 3, broadcast: true }
   3:
     name: "<gradient:#FF8AD8:#FF4FB0>Cukierkowy Prezent</gradient>"
-    price: 450
+    price: 1500
     material: PAPER
     model: 4103
     model-open: 4113
@@ -112,16 +126,22 @@ presents:
       - ""
       - "&e➤ &7Postaw na ziemi, aby otworzyć"
     rewards:
-      - { type: SNOWFLAKES, min: 150, max: 500, weight: 30, broadcast: true }
-      # wlasne itemy z resource packa: material + model (custom model data) + item-name
-      - { type: ITEM, material: PAPER, model: 811, amount: 8, item-name: "&cBalonix", name: "&c8x Balonix", weight: 20 }
-      - { type: ITEM, material: NETHERITE_INGOT, amount: 3, name: "&8&l3x Sztabka netherytu", weight: 15 }
-      - { type: ITEM, material: TOTEM_OF_UNDYING, amount: 2, name: "&e2x Totem nieśmiertelności", weight: 12 }
-      - { type: ITEM, material: ENCHANTED_GOLDEN_APPLE, amount: 5, name: "&d&l5x Enchantowane jabłko", weight: 10, broadcast: true }
-      - { type: ITEM, material: ELYTRA, amount: 1, name: "&f&lElytra", weight: 7, broadcast: true }
-      - { type: ITEM, material: NETHER_STAR, amount: 3, name: "&e&l3x Gwiazda Netheru", weight: 6, broadcast: true }
-      # szablon na kolejne wlasne itemy (odkomentuj i wpisz material + model):
-      # - { type: ITEM, material: PAPER, model: NUMER, amount: 1, item-name: "&6Nazwa", name: "&6Nazwa", weight: 5, broadcast: true }
+      # itemy ze stormitemy: /stormitemy giveItem <przedmiot> [ilosc] [gracz]
+      - { type: COMMAND, command: "stormitemy giveItem wyrzutniahydroklatki %player%", name: "&#FF00CFPrezent na Święta", weight: 1 }
+      - { type: COMMAND, command: "stormitemy giveItem balonikzhelem 8 %player%", name: "&#FF00CFPrezent na Święta", weight: 6 }
+      - { type: COMMAND, command: "stormitemy giveItem kostkarubika 8 %player%", name: "&#FF00CFPrezent na Święta", weight: 4 }
+      - { type: COMMAND, command: "stormitemy giveItem krewwampira 4 %player%", name: "&#FF00CFPrezent na Święta", weight: 9 }
+      - { type: COMMAND, command: "stormitemy giveItem watacukrowa 16 %player%", name: "&#FF00CFPrezent na Święta", weight: 10 }
+      - { type: COMMAND, command: "firestarsniezynki:sniezkiadmin prezent %player% 3 2", name: "&#FF00CFPrezent na Święta", weight: 1 }
+      - { type: COMMAND, command: "stormitemy giveItem siekieragrincha %player%", name: "&#FF00CFPrezent na Święta", weight: 5 }
+      - { type: COMMAND, command: "stormitemy giveItem piernik 16 %player%", name: "&#FF00CFPrezent na Święta", weight: 6 }
+      - { type: COMMAND, command: "stormitemy giveItem sakiewkadropu %player%", name: "&#FF00CFPrezent na Święta", weight: 5 }
+      # kostiumy i zwierzaki (adminlocker, 14 dni)
+      - { type: COMMAND, command: "adminlocker give costume %player% elfik 14d", name: "&#FF00CFPrezent na Święta", weight: 1.9, broadcast: true }
+      - { type: COMMAND, command: "adminlocker give pet %player% olaf 14d", name: "&#FF00CFPrezent na Święta", weight: 2.5, broadcast: true }
+      - { type: COMMAND, command: "adminlocker give pet %player% balwanek 14d", name: "&#FF00CFPrezent na Święta", weight: 4, broadcast: true }
+      - { type: COMMAND, command: "adminlocker give costume %player% grinch 7d", name: "&#FF00CFPrezent na Święta", weight: 3, broadcast: true }
+      - { type: COMMAND, command: "adminlocker give costume %player% mikolaj 7d", name: "&#FF00CFPrezent na Święta", weight: 6, broadcast: true }
 
 # ------------------------------------------------------------
 #  GUI (skromne, bez szyb; tytuly i nazwy przyciskow malymi kapitalikami)
@@ -130,12 +150,15 @@ gui:
   shop-title: "&#7DE8FFᴘᴏᴍᴏᴄɴɪᴋ ɢʀɪɴᴄʜᴀ"
   elf-title: "&#9CFF9Cᴇʟꜰ - ᴜʟᴇᴘꜱᴢᴀɴɪᴇ"
   admin-title: "&#FF9A7Aᴘᴀɴᴇʟ ꜱɴɪᴇᴢʏɴᴇᴋ"
+  drop-title: "&#FF9A7Aᴅʀᴏᴘ ᴘʀᴇᴢᴇɴᴛᴜ %level%"
   balance-name: "&#7DE8FFᴛᴡᴏᴊᴇ ꜱɴɪᴇᴢʏɴᴋɪ"
   balance-lore:
     - ""
     - "&7Stan konta: &b%balance% ❄"
     - ""
     - "&7Zdobywaj je kopiąc kamień."
+  # dopisywane pod opisem salda (puste = wylaczone)
+  balance-mined: "&7Wykopane bloki: &f%mined%"
   shop-lore:
     - ""
     - "&7Cena: &b%price% ❄"
@@ -144,6 +167,8 @@ gui:
     - "&fLPM &8» &7kup 1 szt."
     - "&fPPM &8» &7kup 5 szt."
     - "&fShift+LPM &8» &7kup 10 szt."
+  afford-yes: "&aStać Cię na: &f%count% szt."
+  afford-no: "&cBrakuje Ci: &f%missing% ❄"
   info-name: "&#FFE23Cᴊᴀᴋ ᴢᴅᴏʙʏᴄ ꜱɴɪᴇᴢʏɴᴋɪ?"
   info-lore:
     - ""
@@ -174,6 +199,8 @@ gui:
     - "&7Prezent poz. %from% &fx%cost% &8(masz: &f%have%&8)"
     - ""
     - "&e➤ &7Kliknij, aby wytworzyć"
+  elf-progress: "&7Postęp: %bar% &f%have%&8/&f%cost%"
+  elf-can: "&7Możesz wytworzyć: &f%can% szt."
 
 # ------------------------------------------------------------
 #  Wiadomosci

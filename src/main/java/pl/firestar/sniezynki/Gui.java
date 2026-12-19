@@ -1,6 +1,7 @@
 package pl.firestar.sniezynki;
 
 import org.bukkit.Bukkit;
+import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.Inventory;
@@ -25,6 +26,7 @@ public abstract class Gui implements InventoryHolder {
     public void open(Player p) {
         render(p);
         p.openInventory(inventory);
+        p.playSound(p.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 0.6f, 1.2f);
     }
 
     /** Czyste menu: bez szyb i wypelniaczy, tylko elementy. */

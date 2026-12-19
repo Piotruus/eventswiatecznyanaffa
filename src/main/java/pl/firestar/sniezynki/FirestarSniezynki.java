@@ -4,12 +4,16 @@ import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.io.File;
+import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -88,6 +92,45 @@ public final class FirestarSniezynki extends JavaPlugin implements Listener {
                 getLogger().warning("Zly klucz prezentu w configu: " + key);
             }
         }
+        // nagrody edytowane w grze (/sa drop) maja pierwszenstwo przed configiem
+        YamlConfiguration drops = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "drops.yml"));
+        for (PresentTier t : new ArrayList<>(tiers.values())) {
+            String path = "levels." + t.level;
+            if (!drops.isList(path)) continue;
+            List<PresentTier.Reward> list = new ArrayList<>();
+            for (Map<?, ?> m : drops.getMapList(path)) list.add(PresentTier.Reward.from(m));
+            if (!list.isEmpty()) tiers.put(t.level, t.withRewards(list));
+        }
+    }
+
+    /** Zapisuje nagrody poziomu do drops.yml i od razu je stosuje. */
+    public void saveRewards(int level, List<PresentTier.Reward> list) {
+        File f = new File(getDataFolder(), "drops.yml");
+        YamlConfiguration y = YamlConfiguration.loadConfiguration(f);
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (PresentTier.Reward r : list) out.add(r.toMap());
+        y.set("levels." + level, out);
+        try {
+            getDataFolder().mkdirs();
+            y.save(f);
+        } catch (IOException e) {
+            getLogger().warning("Nie udalo sie zapisac drops.yml: " + e.getMessage());
+        }
+        PresentTier t = tiers.get(level);
+        if (t != null) tiers.put(level, t.withRewards(list));
+    }
+
+    /** Usuwa nadpisanie z drops.yml - poziom wraca do wartosci z config.yml. */
+    public void resetRewards(int level) {
+        File f = new File(getDataFolder(), "drops.yml");
+        YamlConfiguration y = YamlConfiguration.loadConfiguration(f);
+        y.set("levels." + level, null);
+        try {
+            y.save(f);
+        } catch (IOException e) {
+            getLogger().warning("Nie udalo sie zapisac drops.yml: " + e.getMessage());
+        }
+        loadTiers();
     }
 
     @EventHandler

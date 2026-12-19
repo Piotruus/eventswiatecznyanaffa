@@ -24,6 +24,8 @@
 | `/sa give/take/set <gracz> <ilość>` | zarządzanie śnieżynkami |
 | `/sa turbo <2\|3\|4> [czas] [gracz]` | TURBO (np. `/sa turbo 3 1h`), `/sa turbo stop` |
 | `/sa prezent <gracz> <poziom> [ilość]` | wydanie prezentu |
+| `/sa drop <poziom>` | menu do edycji dropu z prezentu (waga, ogłoszenie, usuwanie, item z ręki) |
+| `/sa drop <poziom> list\|add\|remove\|waga\|nazwa\|broadcast\|reset` | to samo komendami (zapis w `drops.yml`) |
 | `/sa szansa <%>`, `/sa ilosc <min> <max>`, `/sa kopanie <on\|off>` | ustawienia dropu |
 
 NPC (Citizens): komenda `grinch` / `elf` wykonywana **jako gracz**.
